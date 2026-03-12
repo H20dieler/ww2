@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WWII — The Definitive Record</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:      #f4f0e6;
+      --parchment:  #ede5cc;
+      --aged:       #e2d9be;
+      --smoke:      #1e2228;
+      --smoke-mid:  #272d35;
+      --ink:        #1a1f26;
+      --gold:       #c49a3c;
+      --gold-light: #d8b05a;
+      --teal:       #4a7c6f;
+      --teal-light: #5e9688;
+      --rust:       #7a3020;
+      --olive:      #4d5c46;
+      --olive-light:#6a7a62;
+      --mist:       #6e7a82;
+      --body-text:  #2c3038;
+      --sub-text:   #6e7a82;
+      --border:     rgba(180,150,70,0.22);
+      --border-cool:rgba(74,124,111,0.25);
+      --shadow:     0 4px 24px rgba(20,28,40,0.14);
+      --shadow-lg:  0 12px 48px rgba(20,28,40,0.22);
+      --shadow-xl:  0 24px 80px rgba(20,28,40,0.32);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      background: var(--cream);
+      color: var(--body-text);
+      line-height: 1.78;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      opacity: 0.018;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1100;
+      height: 60px;
+      background: var(--smoke);
+      border-bottom: 2px solid var(--teal);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.4rem;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.45);
+    }
+
+    .topbar-brand {
+      font-family: 'Special Elite', cursive;
+      color: var(--gold); font-size: 0.95rem; letter-spacing: 3px;
+      cursor: pointer; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s; user-select: none;
+    }
+    .topbar-brand:hover { color: var(--gold-light); }
+
+    .hamburger {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      gap: 5px; cursor: pointer;
+      width: 42px; height: 42px;
+      border: 1px solid rgba(74,124,111,0.35);
+      background: transparent;
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+    .hamburger:hover { background: rgba(74,124,111,0.12); border-color: var(--teal); }
+    .hamburger span {
+      display: block; width: 20px; height: 2px;
+      background: var(--gold); border-radius: 1px;
+      transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .drawer-overlay {
+      position: fixed; inset: 0; z-index: 1150;
+      background: rgba(10,14,20,0.62);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-overlay.visible { opacity: 1; pointer-events: all; }
+
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 1200;
+      width: 290px;
+      background: var(--smoke);
+      border-right: 2px solid var(--teal);
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: 4px 0 40px rgba(0,0,0,0.5);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.03;
+      background-image: linear-gradient(rgba(196,154,60,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(196,154,60,0.8) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    .drawer-header {
+      padding: 1.6rem 1.6rem 1.2rem;
+      border-bottom: 1px solid rgba(74,124,111,0.3);
+      position: relative; flex-shrink: 0;
+    }
+    .drawer-logo { font-family: 'Special Elite', cursive; font-size: 1rem; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.3rem; }
+    .drawer-tagline { font-family: 'IM Fell English', serif; font-size: 0.73rem; color: #4a6878; font-style: italic; }
+
+    .drawer-close {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      width: 32px; height: 32px; background: transparent;
+      border: 1px solid rgba(74,124,111,0.3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #5a7080; font-size: 1rem; transition: all 0.2s;
+    }
+    .drawer-close:hover { border-color: var(--teal); color: var(--teal); background: rgba(74,124,111,0.1); }
+
+    .drawer-section-label {
+      font-family: 'Special Elite', cursive; font-size: 0.56rem;
+      letter-spacing: 4px; text-transform: uppercase; color: #3a5060;
+      padding: 1.2rem 1.6rem 0.5rem; flex-shrink: 0;
+    }
+
+    .drawer-nav { list-style: none; flex: 1; overflow-y: auto; padding: 0.3rem 0 1rem; }
+    .drawer-nav::-webkit-scrollbar { width: 4px; }
+    .drawer-nav::-webkit-scrollbar-thumb { background: rgba(74,124,111,0.3); border-radius: 2px; }
+
+    .drawer-nav li a {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.85rem 1.6rem;
+      font-family: 'Special Elite', cursive; font-size: 0.76rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: #7a9098; text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.22s; position: relative;
+    }
+    .drawer-nav li a .nav-icon { font-size: 1rem; width: 22px; text-align: center; flex-shrink: 0; opacity: 0.7; transition: opacity 0.22s, transform 0.22s; }
+    .drawer-nav li a:hover { color: #d0dce0; background: rgba(74,124,111,0.08); border-left-color: rgba(74,124,111,0.4); }
+    .drawer-nav li a:hover .nav-icon { opacity: 1; transform: scale(1.1); }
+    .drawer-nav li a.active { color: var(--gold-light); background: rgba(196,154,60,0.07); border-left-color: var(--gold); }
+    .drawer-nav li a.active .nav-icon { opacity: 1; }
+    .drawer-nav li a.active::after { content: ''; position: absolute; right: 1.4rem; top: 50%; transform: translateY(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+    .drawer-nav-divider { height: 1px; background: rgba(74,124,111,0.15); margin: 0.5rem 1.6rem; }
+
+    .drawer-footer { padding: 1rem 1.6rem 1.4rem; border-top: 1px solid rgba(74,124,111,0.2); flex-shrink: 0; }
+    .drawer-footer-text { font-family: 'Special Elite', cursive; font-size: 0.56rem; letter-spacing: 2px; text-transform: uppercase; color: #2e4050; line-height: 1.6; }
+
+    body { padding-top: 60px; }
+
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(122,48,32,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 20%, rgba(74,124,111,0.18) 0%, transparent 60%),
+        linear-gradient(170deg, #111820 0%, #181e28 40%, #1e2830 70%, #0f1418 100%);
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; opacity: 0.04;
+      background-image:
+        linear-gradient(rgba(196,154,60,0.8) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(196,154,60,0.8) 1px, transparent 1px);
+      background-size: 55px 55px;
+    }
+
+    .hero-hatch {
+      position: absolute; inset: 0; opacity: 0.025;
+      background-image: repeating-linear-gradient(
+        45deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%
+      );
+      background-size: 6px 6px;
+    }
+
+    .hero-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.6) 100%);
+    }
+
+    .hero-corner {
+      position: absolute; width: 70px; height: 70px;
+      border-color: rgba(74,124,111,0.4); border-style: solid;
+    }
+    .hero-corner-tl { top: 1.8rem; left: 1.8rem; border-width: 2px 0 0 2px; }
+    .hero-corner-tr { top: 1.8rem; right: 1.8rem; border-width: 2px 2px 0 0; }
+    .hero-corner-bl { bottom: 4rem; left: 1.8rem; border-width: 0 0 2px 2px; }
+    .hero-corner-br { bottom: 4rem; right: 1.8rem; border-width: 0 2px 2px 0; }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center;
+      max-width: 900px; padding: 4rem 2rem;
+      animation: heroFadeUp 1s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.68rem; letter-spacing: 7px; text-transform: uppercase;
+      color: var(--teal-light); margin-bottom: 1.8rem;
+      animation: heroFadeUp 1s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 9vw, 7.5rem);
+      font-weight: 900; line-height: 0.9;
+      color: #eee8d8;
+      letter-spacing: -2px; margin-bottom: 0.4rem;
+      text-shadow: 0 4px 40px rgba(0,0,0,0.5);
+      animation: heroFadeUp 1s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-title-year {
+      display: block;
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      font-weight: 400; letter-spacing: 10px;
+      color: var(--gold); text-shadow: none; margin-bottom: 0.8rem;
+    }
+
+    .hero-subtitle {
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: #8fa4a8;
+      letter-spacing: 2px; margin-bottom: 2rem; font-style: italic;
+      animation: heroFadeUp 1s 0.45s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-divider {
+      display: flex; align-items: center; justify-content: center; gap: 1rem;
+      margin: 2rem auto;
+      animation: heroFadeUp 1s 0.55s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-divider-line { flex: 1; max-width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--teal)); }
+    .hero-divider-line:last-child { background: linear-gradient(90deg, var(--teal), transparent); }
+    .hero-divider-star { color: var(--teal-light); font-size: 1rem; }
+
+    .hero-desc {
+      font-size: 1rem; color: #788898;
+      max-width: 560px; margin: 0 auto 2.5rem;
+      font-style: italic; line-height: 1.85;
+      animation: heroFadeUp 1s 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: heroFadeUp 1s 0.75s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .splash-badge {
+      position: absolute; top: 38%; right: 5%; transform: rotate(-12deg);
+      background: rgba(74,124,111,0.12); border: 1px solid rgba(74,124,111,0.4);
+      padding: 0.7rem 1.1rem; max-width: 180px;
+      font-family: 'Special Elite', cursive; font-size: 0.68rem;
+      color: var(--teal-light); line-height: 1.5; text-align: center;
+      animation: splashPulse 2.5s ease-in-out infinite; display: none;
+    }
+    @media (min-width: 768px) { .splash-badge { display: block; } }
+    @keyframes splashPulse {
+      0%,100% { transform: rotate(-12deg) scale(1); opacity: 0.82; }
+      50% { transform: rotate(-12deg) scale(1.04); opacity: 1; }
+    }
+
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      z-index: 2; text-align: center; animation: bounce 2.5s ease-in-out infinite;
+    }
+    .scroll-hint span {
+      display: block; font-family: 'Special Elite', cursive; font-size: 0.58rem;
+      letter-spacing: 4px; color: #4a6068; text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.82rem 2rem;
+      font-family: 'Special Elite', cursive; font-size: 0.72rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all 0.25s;
+    }
+    .btn-primary { background: var(--teal); color: #f0ede4; }
+    .btn-primary:hover { background: var(--teal-light); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(74,124,111,0.4); }
+    .btn-outline { background: transparent; color: #c8d4d8; border: 1px solid rgba(200,212,216,0.25); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-3px); }
+    .btn-amber { background: var(--gold); color: var(--ink); }
+    .btn-amber:hover { background: var(--gold-light); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(196,154,60,0.4); }
+
+    .stats-bar {
+      background: var(--smoke-mid);
+      padding: 3.5rem 2rem;
+      border-top: 2px solid var(--teal);
+      border-bottom: 2px solid var(--teal);
+    }
+
+    .stats-inner {
+      max-width: 960px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem; text-align: center; position: relative;
+    }
+
+    .stat-item { position: relative; }
+    .stat-item:not(:last-child)::after {
+      content: ''; position: absolute; right: 0; top: 20%; bottom: 20%;
+      width: 1px; background: rgba(74,124,111,0.3);
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif; font-size: 2.6rem;
+      font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-family: 'Special Elite', cursive; font-size: 0.6rem;
+      letter-spacing: 2.5px; text-transform: uppercase; color: #6a8090;
+    }
+
+    .section-header { text-align: center; margin-bottom: 3.5rem; }
+    .section-label {
+      font-family: 'Special Elite', cursive; font-size: 0.66rem;
+      letter-spacing: 6px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.8rem; display: block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 700; color: var(--body-text); line-height: 1.2;
+    }
+    .section-title em { color: var(--rust); font-style: italic; }
+
+    .section-rule {
+      display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+      margin: 1.2rem auto 0;
+    }
+    .section-rule-line { width: 40px; height: 1px; background: var(--teal); }
+    .section-rule-diamond { width: 6px; height: 6px; background: var(--teal); transform: rotate(45deg); }
+
+    .preview-section {
+      background: var(--parchment);
+      padding: 6rem 2rem;
+      border-top: 1px solid var(--border);
+      position: relative;
+    }
+    .preview-section::before {
+      content: ''; position: absolute; inset: 0; opacity: 0.03;
+      background: repeating-linear-gradient(0deg, transparent, transparent 28px, var(--body-text) 28px, var(--body-text) 29px);
+    }
+
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto; position: relative;
+    }
+
+    .preview-card {
+      background: var(--cream); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+      overflow: hidden; position: relative;
+    }
+    .preview-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transform: scaleX(0); transition: transform 0.35s; transform-origin: left;
+    }
+    .preview-card:hover::before { transform: scaleX(1); }
+    .preview-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(74,124,111,0.4); }
+
+    .card-img-placeholder {
+      width: 100%; height: 150px;
+      background: linear-gradient(135deg, var(--smoke) 0%, #242c34 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem; position: relative; overflow: hidden;
+    }
+    .card-img-placeholder::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(74,124,111,0.04) 10px, rgba(74,124,111,0.04) 20px);
+    }
+    .card-body { padding: 1.5rem; }
+    .card-label { font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.5rem; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.6rem; line-height: 1.25; }
+    .card-desc { font-size: 0.84rem; color: var(--sub-text); line-height: 1.65; }
+    .card-arrow { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-family: 'Special Elite', cursive; font-size: 0.66rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); transition: gap 0.2s; }
+    .preview-card:hover .card-arrow { gap: 0.7rem; }
+
+    .page-wrapper { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+    .page-hero {
+      background: var(--smoke); padding: 5rem 2rem; text-align: center;
+      border-bottom: 2px solid var(--teal); position: relative; overflow: hidden;
+    }
+    .page-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 120%, rgba(74,124,111,0.12) 0%, transparent 60%),
+        repeating-linear-gradient(-45deg, transparent, transparent 22px, rgba(74,124,111,0.02) 22px, rgba(74,124,111,0.02) 44px);
+    }
+    .page-hero-content { position: relative; z-index: 1; animation: heroFadeUp 0.8s ease both; }
+    .page-hero-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 900; color: #eee8d8; margin-bottom: 0.5rem;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+    .page-hero-sub { font-size: 0.88rem; color: #5c7080; font-style: italic; margin-top: 0.5rem; }
+
+    .breadcrumb { background: var(--aged); border-bottom: 1px solid var(--border); padding: 0.8rem 2rem; }
+    .breadcrumb-inner { max-width: 1100px; margin: 0 auto; font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--sub-text); }
+    .breadcrumb-inner span { color: var(--teal); }
+
+    .info-toc {
+      background: var(--aged); border: 1px solid var(--border); border-left: 4px solid var(--teal);
+      padding: 1.5rem 2rem; margin-bottom: 3rem;
+    }
+    .toc-title { font-family: 'Special Elite', cursive; font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 1rem; }
+    .toc-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; }
+    .toc-links li a { font-size: 0.88rem; color: var(--olive); text-decoration: none; border-bottom: 1px dotted var(--olive-light); transition: color 0.2s; }
+    .toc-links li a:hover { color: var(--teal); border-color: var(--teal); }
+
+    .info-section { margin-bottom: 4.5rem; padding-bottom: 4.5rem; border-bottom: 1px solid var(--border); }
+    .info-section:last-child { border-bottom: none; }
+
+    .info-section-num {
+      font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 900;
+      color: rgba(74,124,111,0.1); line-height: 1; margin-bottom: -1.2rem; letter-spacing: -2px;
+    }
+    .info-section-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700; color: var(--body-text); margin-bottom: 0.5rem;
+      padding-bottom: 0.75rem; border-bottom: 2px solid var(--border);
+    }
+    .info-section-title span { color: var(--teal); }
+
+    .info-section-body { margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    @media (max-width: 700px) { .info-section-body { grid-template-columns: 1fr; } }
+
+    .info-text p { margin-bottom: 1rem; font-size: 0.93rem; color: var(--body-text); line-height: 1.85; }
+
+    /* Updated: real image box for info sections */
+    .info-img-box {
+      width: 100%; aspect-ratio: 4/3;
+      overflow: hidden;
+      border: 1px solid var(--border-cool);
+      position: relative;
+    }
+    .info-img-box img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: sepia(20%) contrast(1.05);
+      display: block;
+      transition: transform 0.4s;
+    }
+    .info-img-box:hover img { transform: scale(1.04); }
+
+    /* Fallback for info sections without images */
+    .f1ww2 {
+      background: var(--smoke); aspect-ratio: 4/3;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #5c7080; font-family: 'Special Elite', cursive; font-size: 0.66rem;
+      letter-spacing: 2px; text-transform: uppercase; border: 1px solid var(--border-cool);
+      position: relative; gap: 0.8rem; overflow: hidden;
+    }
+    .f1ww2::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(74,124,111,0.02) 8px, rgba(74,124,111,0.02) 9px);
+    }
+    .f1ww2 svg { opacity: 0.25; position: relative; }
+    .f1ww2 span { opacity: 0.4; position: relative; }
+
+    .info-list { list-style: none; margin-top: 0.5rem; }
+    .info-list li {
+      padding: 0.55rem 0 0.55rem 1.5rem; position: relative;
+      font-size: 0.88rem; color: var(--body-text); border-bottom: 1px dotted rgba(74,124,111,0.18);
+    }
+    .info-list li::before { content: '▸'; position: absolute; left: 0; color: var(--teal); }
+
+    .event-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+
+    .event-card {
+      background: var(--cream); border: 1px solid var(--border);
+      overflow: hidden; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); position: relative;
+    }
+    .event-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transform: scaleX(0); transition: transform 0.35s; transform-origin: left;
+    }
+    .event-card:hover::before { transform: scaleX(1); }
+    .event-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(74,124,111,0.4); }
+
+    /* Updated: real event card image */
+    .event-card-img {
+      width: 100%; height: 175px;
+      overflow: hidden;
+      position: relative;
+    }
+    .event-card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(25%) contrast(1.08) brightness(0.9);
+      transition: transform 0.4s;
+    }
+    .event-card:hover .event-card-img img { transform: scale(1.05); }
+
+    /* Fallback for event cards without images */
+    .event-card-img-placeholder {
+      width: 100%; height: 175px;
+      background: linear-gradient(135deg, var(--smoke), #1e2832);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.5rem; color: #4a6070; font-family: 'Special Elite', cursive;
+      font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase;
+    }
+    .event-card-img-placeholder svg { opacity: 0.25; }
+
+    .event-card-body { padding: 1.4rem; }
+    .event-date { font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.4rem; }
+    .event-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.5rem; line-height: 1.3; }
+    .event-desc { font-size: 0.82rem; color: var(--sub-text); line-height: 1.65; }
+
+    .leader-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.8rem; margin-top: 2rem; }
+
+    .leader-card-new {
+      background: var(--cream); border: 1px solid var(--border);
+      padding: 2rem 1.5rem; text-align: center;
+      transition: all 0.35s cubic-bezier(0.16,1,0.3,1); position: relative; overflow: hidden;
+    }
+    .leader-card-new::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--gold), var(--olive)); }
+    .leader-card-new:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+
+    .leader-card-img-wrap {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--smoke), #1e2832);
+      margin: 0 auto 1.2rem; border: 3px solid var(--border-cool);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .leader-card-new:hover .leader-card-img-wrap { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(74,124,111,0.18); }
+    .leader-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; transition: transform 0.4s; filter: sepia(15%) contrast(1.05); }
+    .leader-card-new:hover .leader-card-img-wrap img { transform: scale(1.07); }
+    .leader-img-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #4a6070; }
+    .leader-img-placeholder svg { opacity: 0.3; }
+    .leader-card-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.3rem; }
+    .leader-card-country { display: inline-block; padding: 0.2rem 0.7rem; background: var(--smoke); font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal-light); margin-bottom: 0.8rem; }
+    .leader-card-divider { width: 30px; height: 1px; background: var(--teal); margin: 0.8rem auto; opacity: 0.4; }
+    .leader-card-role { font-size: 0.8rem; color: var(--sub-text); line-height: 1.7; }
+
+    .battle-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; margin-top: 2rem; }
+    .battle-mini {
+      background: var(--aged); border: 1px solid var(--border); padding: 1.4rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .battle-mini:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .battle-mini-date { font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 2px; color: var(--teal); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .battle-mini-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.5rem; }
+    .battle-mini-text { font-size: 0.82rem; color: var(--sub-text); line-height: 1.65; }
+
+    .timeline { position: relative; padding-left: 2.5rem; margin-top: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 0.4rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--teal), var(--gold), var(--olive)); }
+
+    .timeline-item { position: relative; padding-bottom: 2.2rem; padding-left: 1.5rem; }
+    .timeline-dot { position: absolute; left: -2.1rem; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); border: 3px solid var(--cream); box-shadow: 0 0 0 2px var(--teal); }
+
+    .timeline-date { font-family: 'Special Elite', cursive; font-size: 0.68rem; letter-spacing: 2.5px; color: var(--teal); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .timeline-event { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.3rem; }
+    .timeline-detail { font-size: 0.83rem; color: var(--sub-text); line-height: 1.65; }
+
+    .quote-block {
+      background: var(--smoke-mid); border-left: 4px solid var(--teal);
+      padding: 2.5rem 3rem; margin: 3.5rem 0; position: relative; overflow: hidden;
+    }
+    .quote-block::before { content: '\201C'; font-family: 'Playfair Display', serif; font-size: 8rem; color: var(--teal); opacity: 0.08; position: absolute; top: -1.5rem; left: 1.2rem; line-height: 1; pointer-events: none; }
+    .quote-text { font-family: 'IM Fell English', Georgia, serif; font-size: 1.2rem; font-style: italic; color: #d8e4e8; line-height: 1.75; position: relative; z-index: 1; }
+    .quote-author { font-family: 'Special Elite', cursive; font-size: 0.66rem; letter-spacing: 2.5px; color: var(--teal-light); text-transform: uppercase; margin-top: 1rem; }
+
+    .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .fact-card { background: var(--cream); border: 1px solid var(--border); overflow: hidden; transition: box-shadow 0.3s, border-color 0.3s; }
+    .fact-card:hover { border-color: rgba(74,124,111,0.4); box-shadow: var(--shadow); }
+    .fact-header { background: var(--smoke); padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: background 0.2s; }
+    .fact-header:hover { background: var(--smoke-mid); }
+    .fact-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--gold); opacity: 0.45; min-width: 2.2rem; line-height: 1; }
+    .fact-header-text { flex: 1; }
+    .fact-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: #dde8ec; line-height: 1.35; }
+    .fact-category { font-family: 'Special Elite', cursive; font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal-light); margin-top: 0.25rem; opacity: 0.8; }
+    .fact-toggle { color: var(--gold); opacity: 0.65; font-size: 1.1rem; transition: transform 0.35s; flex-shrink: 0; }
+    .fact-card.open .fact-toggle { transform: rotate(180deg); }
+    .fact-body { max-height: 0; overflow: hidden; transition: max-height 0.45s ease, padding 0.3s; padding: 0 1.5rem; }
+    .fact-card.open .fact-body { max-height: 450px; padding: 1.5rem; }
+    .fact-img-placeholder { width: 100%; height: 120px; background: linear-gradient(135deg, var(--smoke) 0%, var(--smoke-mid) 100%); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem; border: 1px solid var(--border-cool); }
+    .fact-desc { font-size: 0.87rem; color: var(--body-text); line-height: 1.8; }
+
+    .random-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    .random-card { background: var(--cream); border: 1px solid var(--border); overflow: hidden; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); position: relative; }
+    .random-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--teal), var(--gold)); transform: scaleX(0); transition: transform 0.35s; }
+    .random-card:hover::after { transform: scaleX(1); }
+    .random-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(74,124,111,0.4); }
+    .random-card-img { width: 100%; height: 160px; background: linear-gradient(135deg, var(--smoke), var(--smoke-mid)); display: flex; align-items: center; justify-content: center; font-size: 2.8rem; position: relative; overflow: hidden; }
+    .random-card-img::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(74,124,111,0.025) 3px, rgba(74,124,111,0.025) 4px); }
+    .random-card-body { padding: 1.4rem; }
+    .random-tag { display: inline-block; padding: 0.18rem 0.65rem; background: var(--aged); border: 1px solid var(--border-cool); font-family: 'Special Elite', cursive; font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.7rem; }
+    .random-card-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.6rem; line-height: 1.3; }
+    .random-card-text { font-size: 0.82rem; color: var(--sub-text); line-height: 1.65; }
+
+    .impact-section { background: var(--aged); padding: 5rem 2rem; border-top: 1px solid var(--border); }
+    .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; max-width: 1000px; margin: 3rem auto 0; }
+    .impact-item { text-align: center; padding: 2rem 1.5rem; background: var(--cream); border: 1px solid var(--border-cool); transition: transform 0.3s, box-shadow 0.3s; }
+    .impact-item:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .impact-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+    .impact-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.5rem; }
+    .impact-text { font-size: 0.82rem; color: var(--sub-text); line-height: 1.65; }
+
+    .dev-flat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.2rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    @media (max-width: 860px) { .dev-flat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .dev-flat-grid { grid-template-columns: 1fr; } }
+
+    .dev-flat-grid .dev-flat-card:last-child:nth-child(3n+1) {
+      grid-column: 2;
+    }
+    @media (max-width: 860px) {
+      .dev-flat-grid .dev-flat-card:last-child:nth-child(2n+1) {
+        grid-column: 1 / -1;
+        max-width: 420px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    .dev-flat-card {
+      background: var(--cream);
+      border: 2px solid var(--border-cool);
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+      position: relative;
+    }
+    .dev-flat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+    }
+    .dev-flat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(20,32,48,0.22);
+      border-color: var(--teal);
+    }
+
+    .dev-flat-photo {
+      width: 100%;
+      display: block;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      object-position: top center;
+      filter: sepia(10%) contrast(1.04);
+      transition: filter 0.4s, transform 0.5s;
+    }
+    .dev-flat-card:hover .dev-flat-photo {
+      filter: sepia(0%) contrast(1.08);
+      transform: scale(1.02);
+    }
+
+    .dev-flat-photo-fallback {
+      width: 100%; aspect-ratio: 3/4;
+      background: linear-gradient(160deg, var(--smoke), var(--smoke-mid));
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.8rem; color: #4a6070;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+    }
+    .dev-flat-photo-fallback svg { opacity: 0.3; }
+
+    .dev-flat-info {
+      padding: 1.6rem 1.8rem 2rem;
+      border-top: 1px solid var(--border-cool);
+    }
+
+    .dev-flat-role {
+      display: inline-block;
+      padding: 0.22rem 0.75rem;
+      background: var(--smoke);
+      font-family: 'Special Elite', cursive;
+      font-size: 0.6rem; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--teal-light); margin-bottom: 0.8rem;
+    }
+
+    .dev-flat-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.2rem;
+    }
+
+    .dev-flat-rule { width: 36px; height: 2px; background: var(--teal); margin: 0.8rem 0; opacity: 0.6; }
+
+    .dev-flat-desc {
+      font-size: 0.84rem; color: var(--sub-text); line-height: 1.72; margin-bottom: 1rem;
+    }
+
+    .dev-flat-email {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: 'Special Elite', cursive; font-size: 0.64rem; letter-spacing: 1px;
+      color: var(--teal); text-decoration: none;
+      border-bottom: 1px dotted rgba(74,124,111,0.4);
+      transition: color 0.2s; margin-bottom: 1rem; display: block;
+    }
+    .dev-flat-email:hover { color: var(--teal-light); }
+
+    .dev-flat-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .dev-flat-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.3rem 0.8rem; background: transparent;
+      border: 1px solid var(--border-cool);
+      font-family: 'Special Elite', cursive; font-size: 0.6rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--sub-text); cursor: pointer; transition: all 0.2s;
+    }
+    .dev-flat-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+    .game-hero-banner {
+      background: var(--smoke);
+      padding: 5rem 2rem; text-align: center;
+      border-bottom: 2px solid var(--teal);
+      position: relative; overflow: hidden;
+    }
+    .game-hero-banner::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 130%, rgba(74,124,111,0.15) 0%, transparent 60%);
+    }
+    .game-hero-banner-content { position: relative; z-index: 1; animation: heroFadeUp 0.8s ease both; }
+
+    .quiz-wrapper { max-width: 780px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+    .quiz-start-screen {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--parchment); border: 2px solid var(--border-cool);
+    }
+    .quiz-start-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .quiz-start-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--body-text); margin-bottom: 0.8rem; }
+    .quiz-start-desc { font-size: 0.95rem; color: var(--sub-text); line-height: 1.75; max-width: 480px; margin: 0 auto 2rem; font-style: italic; }
+
+    .quiz-rules {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+      margin-bottom: 2.5rem; text-align: center;
+    }
+    @media (max-width: 500px) { .quiz-rules { grid-template-columns: 1fr; } }
+    .quiz-rule-item { padding: 1rem; background: var(--cream); border: 1px solid var(--border-cool); }
+    .quiz-rule-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .quiz-rule-label { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.3rem; }
+    .quiz-rule-val { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--body-text); }
+
+    .quiz-question-card {
+      background: var(--parchment); border: 2px solid var(--border-cool);
+      padding: 2.5rem; position: relative; display: none;
+    }
+    .quiz-question-card.active { display: block; animation: heroFadeUp 0.5s ease both; }
+
+    .quiz-progress-bar-wrap { height: 4px; background: var(--aged); margin-bottom: 2rem; border-radius: 2px; overflow: hidden; }
+    .quiz-progress-bar { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 2px; transition: width 0.5s ease; }
+
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .quiz-q-num { font-family: 'Special Elite', cursive; font-size: 0.68rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); }
+    .quiz-score-badge { font-family: 'Special Elite', cursive; font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; padding: 0.2rem 0.8rem; background: var(--smoke); color: var(--gold); }
+
+    .quiz-category-tag { display: inline-block; padding: 0.2rem 0.7rem; background: var(--aged); border: 1px solid var(--border-cool); font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 1rem; }
+
+    .quiz-question-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--body-text); line-height: 1.45; margin-bottom: 2rem; }
+
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 500px) { .quiz-options { grid-template-columns: 1fr; } }
+
+    .quiz-option {
+      padding: 0.9rem 1.2rem; background: var(--cream);
+      border: 1.5px solid var(--border); cursor: pointer;
+      font-family: 'Libre Baskerville', serif; font-size: 0.88rem; color: var(--body-text);
+      text-align: left; display: flex; align-items: center; gap: 0.8rem;
+      transition: all 0.2s; position: relative;
+    }
+    .quiz-option:hover:not(.answered) { border-color: var(--teal); background: var(--parchment); transform: translateX(3px); }
+    .quiz-option.correct { border-color: #4a8a6a; background: rgba(74,138,106,0.12); color: #2a5a42; }
+    .quiz-option.wrong { border-color: #8a3a2a; background: rgba(138,58,42,0.1); color: #6a2a1a; }
+    .quiz-option.reveal-correct { border-color: #4a8a6a; background: rgba(74,138,106,0.08); }
+    .quiz-option-letter { font-family: 'Special Elite', cursive; font-size: 0.78rem; color: var(--teal); min-width: 20px; font-weight: bold; }
+    .quiz-option.correct .quiz-option-letter, .quiz-option.correct .quiz-option-letter { color: #2a5a42; }
+    .quiz-option.wrong .quiz-option-letter { color: #6a2a1a; }
+
+    .quiz-feedback {
+      margin-top: 1.5rem; padding: 1rem 1.4rem;
+      border-left: 4px solid var(--teal);
+      background: var(--aged); display: none;
+      font-size: 0.88rem; color: var(--body-text); line-height: 1.7;
+    }
+    .quiz-feedback.visible { display: block; animation: heroFadeUp 0.4s ease both; }
+    .quiz-feedback strong { color: var(--teal); font-family: 'Playfair Display', serif; }
+
+    .quiz-next-btn {
+      margin-top: 1.5rem; display: none;
+      width: 100%;
+    }
+    .quiz-next-btn.visible { display: block; }
+
+    .quiz-result-screen {
+      background: var(--parchment); border: 2px solid var(--border-cool);
+      padding: 3rem 2rem; text-align: center; display: none;
+    }
+    .quiz-result-screen.active { display: block; animation: heroFadeUp 0.6s ease both; }
+
+    .result-medal { font-size: 4.5rem; margin-bottom: 1rem; }
+    .result-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--body-text); margin-bottom: 0.5rem; }
+    .result-score-display { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 900; color: var(--teal); line-height: 1; margin: 1.5rem 0; }
+    .result-score-label { font-family: 'Special Elite', cursive; font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--sub-text); margin-bottom: 1.5rem; }
+    .result-message { font-size: 0.95rem; color: var(--sub-text); max-width: 420px; margin: 0 auto 2rem; line-height: 1.75; font-style: italic; }
+
+    .result-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0; }
+    .result-stat { padding: 1rem; background: var(--cream); border: 1px solid var(--border-cool); }
+    .result-stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 0.2rem; }
+    .result-stat-label { font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--sub-text); }
+    .result-correct .result-stat-num { color: #4a8a6a; }
+    .result-wrong .result-stat-num { color: #8a3a2a; }
+    .result-pct .result-stat-num { color: var(--teal); }
+
+    .result-rank { font-family: 'Special Elite', cursive; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; padding: 0.8rem 2rem; background: var(--smoke); color: var(--gold); display: inline-block; margin-bottom: 2rem; }
+
+    footer { background: var(--ink); border-top: 2px solid var(--teal); padding: 4rem 2rem; text-align: center; position: relative; overflow: hidden; }
+    footer::before { content: ''; position: absolute; inset: 0; opacity: 0.025; background-image: linear-gradient(rgba(74,124,111,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(74,124,111,0.8) 1px, transparent 1px); background-size: 40px 40px; }
+    .footer-inner { position: relative; }
+    .footer-brand { font-family: 'Special Elite', cursive; font-size: 1.05rem; color: var(--gold); letter-spacing: 4px; margin-bottom: 0.5rem; }
+    .footer-sub { font-size: 0.78rem; color: #445060; font-style: italic; margin-bottom: 1.5rem; }
+    .footer-rule { width: 60px; height: 1px; background: rgba(74,124,111,0.35); margin: 1.5rem auto; }
+    .footer-credits { font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 2.5px; text-transform: uppercase; color: #3a4850; }
+
+    @media (max-width: 768px) {
+      .hero-btns { flex-direction: column; align-items: center; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:not(:last-child)::after { display: none; }
+      .hero-corner { display: none; }
+      .quiz-rules { grid-template-columns: repeat(3, 1fr); }
+      .result-breakdown { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid, .facts-grid, .random-grid, .event-cards-grid, .leader-cards-grid { grid-template-columns: 1fr; }
+      .page-hero { padding: 3rem 1.5rem; }
+      .quote-block { padding: 1.8rem 1.5rem; }
+      .quiz-question-card { padding: 1.5rem; }
+      .result-breakdown { grid-template-columns: 1fr; }
+      .quiz-rules { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+
+<div class="topbar">
+  <div class="topbar-brand" onclick="showPage('home')">✦ WWII Record</div>
+  <button class="hamburger" id="hamburgerBtn" onclick="toggleDrawer()" aria-label="Open navigation">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+
+<div class="drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">✦ WWII Record</div>
+    <div class="drawer-tagline">The Definitive Archive · 1939–1945</div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <p class="drawer-section-label">Navigation</p>
+
+  <ul class="drawer-nav" id="drawerNav">
+    <li><a href="#" onclick="return showPage('home')" class="active" data-page="home"><span class="nav-icon">🏠</span> Home</a></li>
+    <li><a href="#" onclick="return showPage('info')" data-page="info"><span class="nav-icon">📜</span> WWII Info</a></li>
+    <li><a href="#" onclick="return showPage('timeline')" data-page="timeline"><span class="nav-icon">🗓</span> Timeline</a></li>
+    <li><a href="#" onclick="return showPage('facts')" data-page="facts"><span class="nav-icon">💡</span> Fun Facts</a></li>
+    <li><a href="#" onclick="return showPage('random')" data-page="random"><span class="nav-icon">🗺️</span> Random Info</a></li>
+    <li><div class="drawer-nav-divider"></div></li>
+    <li><a href="#" onclick="return showPage('game')" data-page="game"><span class="nav-icon">🎮</span> Quiz Game</a></li>
+    <li><div class="drawer-nav-divider"></div></li>
+    <li><a href="#" onclick="return showPage('devs')" data-page="devs"><span class="nav-icon">👥</span> Developers</a></li>
+  </ul>
+
+  <div class="drawer-footer">
+    <p class="drawer-footer-text">Educational Project<br>Student Developers · 2025</p>
+  </div>
+</div>
+
+
+
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-hatch"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-corner hero-corner-tl"></div>
+    <div class="hero-corner hero-corner-tr"></div>
+    <div class="hero-corner hero-corner-bl"></div>
+    <div class="hero-corner hero-corner-br"></div>
+    <div class="splash-badge" id="splash"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Educational Archive · 1939 – 1945</p>
+      <h1 class="hero-title">
+        <span class="hero-title-year">World War</span>
+        <span style="color:var(--gold);">II</span>
+      </h1>
+      <p class="hero-subtitle">The Definitive Record</p>
+      <div class="hero-divider">
+        <div class="hero-divider-line"></div>
+        <span class="hero-divider-star">✦</span>
+        <div class="hero-divider-line"></div>
+      </div>
+      <p class="hero-desc">A comprehensive educational resource exploring the causes, battles, leaders, and lasting legacy of the deadliest conflict in human history.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="showPage('info')">⚔ Explore the War</button>
+        <button class="btn btn-outline" onclick="showPage('timeline')">📅 View Timeline</button>
+        <button class="btn btn-amber" onclick="showPage('game')">🎮 Play Quiz</button>
+      </div>
+    </div>
+    <div class="scroll-hint"><span>Scroll</span>↓</div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item reveal"><div class="stat-num">70M+</div><div class="stat-label">Lives Lost</div></div>
+      <div class="stat-item reveal reveal-delay-1"><div class="stat-num">30+</div><div class="stat-label">Nations Involved</div></div>
+      <div class="stat-item reveal reveal-delay-2"><div class="stat-num">6</div><div class="stat-label">Years of Conflict</div></div>
+      <div class="stat-item reveal reveal-delay-3"><div class="stat-num">1945</div><div class="stat-label">Year of Victory</div></div>
+    </div>
+  </div>
+
+  <section class="preview-section">
+    <div class="section-header reveal">
+      <span class="section-label">Navigate the Archive</span>
+      <h2 class="section-title">Explore the <em>Sections</em></h2>
+      <div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div>
+    </div>
+    <div class="cards-grid">
+      <div class="preview-card reveal" onclick="showPage('info')">
+        <div class="card-img-placeholder">📜</div>
+        <div class="card-body"><p class="card-label">Historical Record</p><h3 class="card-title">WWII Information</h3><p class="card-desc">Causes, major events, key battles, leaders, and the eventual end of the global conflict.</p><div class="card-arrow">Read More →</div></div>
+      </div>
+      <div class="preview-card reveal reveal-delay-1" onclick="showPage('timeline')">
+        <div class="card-img-placeholder">🗓</div>
+        <div class="card-body"><p class="card-label">Chronology</p><h3 class="card-title">War Timeline</h3><p class="card-desc">A year-by-year visual timeline of the war's most pivotal turning points, from 1939 to 1945.</p><div class="card-arrow">View Timeline →</div></div>
+      </div>
+      <div class="preview-card reveal reveal-delay-2" onclick="showPage('game')">
+        <div class="card-img-placeholder">🎮</div>
+        <div class="card-body"><p class="card-label">Interactive</p><h3 class="card-title">Quiz Game</h3><p class="card-desc">Test your WWII knowledge with 15 challenging questions across battles, leaders, and key events.</p><div class="card-arrow">Play Now →</div></div>
+      </div>
+      <div class="preview-card reveal reveal-delay-3" onclick="showPage('facts')">
+        <div class="card-img-placeholder">💡</div>
+        <div class="card-body"><p class="card-label">Did You Know?</p><h3 class="card-title">Fun Facts</h3><p class="card-desc">Surprising, lesser-known facts and stories from the war that history books often miss.</p><div class="card-arrow">Discover →</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="impact-section">
+    <div class="section-header reveal">
+      <span class="section-label">Legacy</span>
+      <h2 class="section-title">Impact on the <em>World</em></h2>
+      <div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-item reveal"><div class="impact-icon">🌍</div><h4 class="impact-title">Redrawn Borders</h4><p class="impact-text">Dozens of new nations emerged and European borders were fundamentally redrawn, reshaping geopolitics for generations.</p></div>
+      <div class="impact-item reveal reveal-delay-1"><div class="impact-icon">🕊️</div><h4 class="impact-title">United Nations</h4><p class="impact-text">The UN was founded in 1945, creating an international framework for diplomacy and the prevention of future conflicts.</p></div>
+      <div class="impact-item reveal reveal-delay-2"><div class="impact-icon">⚛️</div><h4 class="impact-title">Nuclear Age</h4><p class="impact-text">The first use of atomic bombs ushered in the nuclear age, forever changing warfare and international relations.</p></div>
+      <div class="impact-item reveal reveal-delay-3"><div class="impact-icon">🏭</div><h4 class="impact-title">Economic Transformation</h4><p class="impact-text">The Marshall Plan helped rebuild Western Europe, while America emerged as the dominant global economic superpower.</p></div>
+    </div>
+  </section>
+
+  <div style="max-width:860px;margin:0 auto;padding:0 2rem 5rem;" class="reveal">
+    <div class="quote-block">
+      <p class="quote-text">Those who cannot remember the past are condemned to repeat it.</p>
+      <p class="quote-author">— George Santayana, The Life of Reason, 1905</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================ WWII INFO ================================================================ -->
+<div id="page-info" class="page">
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <span class="section-label">Historical Record</span>
+      <h1 class="page-hero-title">World War II</h1>
+      <p class="page-hero-sub">A comprehensive overview of the global conflict — 1939 to 1945</p>
+    </div>
+  </div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>WWII Information</span></div></div>
+
+  <div class="page-wrapper">
+    <div class="info-toc reveal">
+      <p class="toc-title">✦ Contents</p>
+      <ul class="toc-links">
+        <li><a href="#causes">I. Causes of WWII</a></li>
+        <li><a href="#events">II. Major Events</a></li>
+        <li><a href="#battles">III. Key Battles</a></li>
+        <li><a href="#leaders">IV. Important Leaders</a></li>
+        <li><a href="#end">V. End of the War</a></li>
+      </ul>
+    </div>
+
+   
+    <section class="info-section reveal" id="causes">
+      <div class="info-section-num">I</div>
+      <h2 class="info-section-title">Causes of <span>World War II</span></h2>
+      <div class="info-section-body">
+        <div class="info-text">
+          <p>The roots of World War II stretch back to the unresolved tensions of World War I. The Treaty of Versailles (1919) imposed harsh penalties on Germany — stripping territory, demanding massive reparations, and limiting its military — fueling deep resentment among the German populace.</p>
+          <p>The Great Depression of the 1930s crippled global economies, creating political instability that allowed extremist ideologies to flourish. In Germany, Adolf Hitler and the Nazi Party rose to power in 1933, promising national restoration through aggressive expansion.</p>
+          <p><strong>Key Contributing Factors:</strong></p>
+          <ul class="info-list">
+            <li>The punitive Treaty of Versailles (1919)</li>
+            <li>Rise of Fascism in Italy and Germany</li>
+            <li>Failure of the League of Nations</li>
+            <li>Policy of appeasement by Western powers</li>
+            <li>The Great Depression and economic instability</li>
+            <li>Japanese expansionism in Asia and the Pacific</li>
+          </ul>
+        </div>
+        <div class="info-img-box">
+          <img src="historical.jpg" alt="Historical — Rise of Nazi Germany" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION II: MAJOR EVENTS -->
+    <section class="info-section reveal" id="events">
+      <div class="info-section-num">II</div>
+      <h2 class="info-section-title">Major <span>Events</span></h2>
+      <p style="font-size:0.9rem;color:var(--sub-text);margin-top:0.5rem;font-style:italic;">Key turning points that defined the course of the Second World War.</p>
+      <div class="event-cards-grid">
+
+        <!-- invade.jpg — Germany Invades Poland -->
+        <div class="event-card reveal">
+          <div class="event-card-img">
+            <img src="invade.jpg" alt="Germany Invades Poland" />
+          </div>
+          <div class="event-card-body"><p class="event-date">September 1, 1939</p><h3 class="event-title">Germany Invades Poland</h3><p class="event-desc">Hitler's forces cross the Polish border, triggering declarations of war from Britain and France — the official start of World War II.</p></div>
+        </div>
+
+        <!-- fall.webp — Fall of France -->
+        <div class="event-card reveal reveal-delay-1">
+          <div class="event-card-img">
+            <img src="fall.webp" alt="Fall of France" />
+          </div>
+          <div class="event-card-body"><p class="event-date">June 1940</p><h3 class="event-title">Fall of France</h3><p class="event-desc">Nazi Germany sweeps through Western Europe in a stunning blitzkrieg. France signs an armistice in just six weeks of fighting.</p></div>
+        </div>
+
+        <!-- attack.webp — Attack on Pearl Harbor -->
+        <div class="event-card reveal reveal-delay-2">
+          <div class="event-card-img">
+            <img src="attack.webp" alt="Attack on Pearl Harbor" />
+          </div>
+          <div class="event-card-body"><p class="event-date">December 7, 1941</p><h3 class="event-title">Attack on Pearl Harbor</h3><p class="event-desc">Japan's surprise strike on the U.S. naval base in Hawaii kills over 2,400 Americans and brings the United States into the war.</p></div>
+        </div>
+
+        <!-- dday.webp — D-Day Normandy Landings -->
+        <div class="event-card reveal">
+          <div class="event-card-img">
+            <img src="dday.webp" alt="D-Day Normandy Landings" />
+          </div>
+          <div class="event-card-body"><p class="event-date">June 6, 1944</p><h3 class="event-title">D-Day — Normandy Landings</h3><p class="event-desc">The largest seaborne invasion in history — over 156,000 Allied troops storm five beaches on the coast of Normandy, France.</p></div>
+        </div>
+
+        <!-- ve.webp — V-E Day Victory in Europe -->
+        <div class="event-card reveal reveal-delay-1">
+          <div class="event-card-img">
+            <img src="ve.webp" alt="V-E Day Victory in Europe" />
+          </div>
+          <div class="event-card-body"><p class="event-date">May 8, 1945</p><h3 class="event-title">V-E Day — Victory in Europe</h3><p class="event-desc">Germany unconditionally surrenders. Allied nations celebrate Victory in Europe Day, ending six years of war on the continent.</p></div>
+        </div>
+
+        <!-- surrender.jpg — Japan Surrenders V-J Day -->
+        <div class="event-card reveal reveal-delay-2">
+          <div class="event-card-img">
+            <img src="surrender.jpg" alt="Japan Surrenders V-J Day" />
+          </div>
+          <div class="event-card-body"><p class="event-date">September 2, 1945</p><h3 class="event-title">V-J Day — Japan Surrenders</h3><p class="event-desc">Following atomic bombings of Hiroshima and Nagasaki, Japan formally surrenders aboard the USS Missouri, ending WWII.</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION III: BATTLES -->
+    <section class="info-section reveal" id="battles">
+      <div class="info-section-num">III</div>
+      <h2 class="info-section-title">Key <span>Battles</span></h2>
+      <p style="font-size:0.9rem;color:var(--sub-text);margin-top:0.5rem;font-style:italic;">The battles that determined the fate of the war.</p>
+      <div class="battle-mini-grid">
+        <div class="battle-mini reveal"><p class="battle-mini-date">1940–1941</p><h4 class="battle-mini-title">Battle of Britain</h4><p class="battle-mini-text">The RAF defended Britain against sustained Luftwaffe assault, denying Germany air supremacy and preventing a land invasion.</p></div>
+        <div class="battle-mini reveal reveal-delay-1"><p class="battle-mini-date">1942–1943</p><h4 class="battle-mini-title">Battle of Stalingrad</h4><p class="battle-mini-text">The turning point of the Eastern Front — Germany lost 800,000+ soldiers in brutal urban siege; Soviets encircled an entire German army.</p></div>
+        <div class="battle-mini reveal reveal-delay-2"><p class="battle-mini-date">June 1942</p><h4 class="battle-mini-title">Battle of Midway</h4><p class="battle-mini-text">U.S. Navy destroyed four Japanese carriers, crippling Japan's naval power and decisively turning the Pacific war.</p></div>
+        <div class="battle-mini reveal"><p class="battle-mini-date">1942–1943</p><h4 class="battle-mini-title">El Alamein</h4><p class="battle-mini-text">Allied victory in North Africa. Montgomery's 8th Army halted Rommel's Afrika Korps, safeguarding the Suez Canal.</p></div>
+        <div class="battle-mini reveal reveal-delay-1"><p class="battle-mini-date">Dec 1944 – Jan 1945</p><h4 class="battle-mini-title">Battle of the Bulge</h4><p class="battle-mini-text">Germany's last major offensive on the Western Front failed. Allied forces pushed deep into Germany to end the war.</p></div>
+        <div class="battle-mini reveal reveal-delay-2"><p class="battle-mini-date">February 1945</p><h4 class="battle-mini-title">Battle of Iwo Jima</h4><p class="battle-mini-text">U.S. Marines captured the strategic Japanese island in brutal fighting. The iconic flag-raising became WWII's most enduring image.</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION IV: LEADERS -->
+    <section class="info-section reveal" id="leaders">
+      <div class="info-section-num">IV</div>
+      <h2 class="info-section-title">Important <span>Leaders</span></h2>
+      <p style="font-size:0.9rem;color:var(--sub-text);margin-top:0.5rem;font-style:italic;">Key figures who shaped the course of the conflict on both sides.</p>
+      <div class="leader-cards-grid">
+        <div class="leader-card-new reveal"><div class="leader-card-img-wrap"><img src="lead1.jpg" alt="Winston Churchill" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Winston Churchill</h3><span class="leader-card-country">🇬🇧 United Kingdom</span><div class="leader-card-divider"></div><p class="leader-card-role">Prime Minister — rallied British resistance with powerful oratory and unwavering resolve throughout the war.</p></div>
+        <div class="leader-card-new reveal reveal-delay-1"><div class="leader-card-img-wrap"><img src="lead2.jpg" alt="Franklin D. Roosevelt" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Franklin D. Roosevelt</h3><span class="leader-card-country">🇺🇸 United States</span><div class="leader-card-divider"></div><p class="leader-card-role">U.S. President — led America's war effort and helped shape the post-war international order.</p></div>
+        <div class="leader-card-new reveal reveal-delay-2"><div class="leader-card-img-wrap"><img src="lead3.jpg" alt="Joseph Stalin" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Joseph Stalin</h3><span class="leader-card-country">🇷🇺 Soviet Union</span><div class="leader-card-divider"></div><p class="leader-card-role">Soviet Premier — commanded the brutal Eastern Front campaign against Nazi Germany's invasion.</p></div>
+        <div class="leader-card-new reveal"><div class="leader-card-img-wrap"><img src="lead4.jpg" alt="Adolf Hitler" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Adolf Hitler</h3><span class="leader-card-country">🇩🇪 Germany</span><div class="leader-card-divider"></div><p class="leader-card-role">Nazi Führer — initiated the war and orchestrated the Holocaust, the systematic genocide of six million Jews.</p></div>
+        <div class="leader-card-new reveal reveal-delay-1"><div class="leader-card-img-wrap"><img src="lead5.jpg" alt="Emperor Hirohito" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Emperor Hirohito</h3><span class="leader-card-country">🇯🇵 Japan</span><div class="leader-card-divider"></div><p class="leader-card-role">Emperor of Japan — symbolic head of state during Japan's aggressive expansion across the Pacific.</p></div>
+        <div class="leader-card-new reveal reveal-delay-2"><div class="leader-card-img-wrap"><img src="lead6.jpg" alt="Harry Truman" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Harry Truman</h3><span class="leader-card-country">🇺🇸 United States</span><div class="leader-card-divider"></div><p class="leader-card-role">President — ended WWII with the atomic bomb decisions and shaped post-war policy.</p></div>
+        <div class="leader-card-new reveal"><div class="leader-card-img-wrap"><img src="lead7.jpg" alt="Benito Mussolini" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Benito Mussolini</h3><span class="leader-card-country">🇮🇹 Italy</span><div class="leader-card-divider"></div><p class="leader-card-role">Prime Minister and Duce — founder of Italian Fascism and WWII ally of Germany.</p></div>
+        <div class="leader-card-new reveal reveal-delay-1"><div class="leader-card-img-wrap"><img src="lead8.jpg" alt="Charles de Gaulle" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Charles de Gaulle</h3><span class="leader-card-country">🇫🇷 France</span><div class="leader-card-divider"></div><p class="leader-card-role">Leader of Free French Forces — opposed German occupation and rallied French resistance from London.</p></div>
+        <div class="leader-card-new reveal reveal-delay-2"><div class="leader-card-img-wrap"><img src="lead9.jpg" alt="Philippe Pétain" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Philippe Pétain</h3><span class="leader-card-country">🇫🇷 France</span><div class="leader-card-divider"></div><p class="leader-card-role">Head of Vichy France — led the collaborationist government under German control.</p></div>
+        <div class="leader-card-new reveal"><div class="leader-card-img-wrap"><img src="lead10.jpg" alt="Hideki Tojo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="leader-img-placeholder" style="display:none;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><h3 class="leader-card-name">Hideki Tojo</h3><span class="leader-card-country">🇯🇵 Japan</span><div class="leader-card-divider"></div><p class="leader-card-role">Prime Minister and General — militarist leader who directed Japan's war efforts in the Pacific.</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION V: END OF WAR — uses end.jpg -->
+    <section class="info-section reveal" id="end">
+      <div class="info-section-num">V</div>
+      <h2 class="info-section-title">End of the <span>War</span></h2>
+      <div class="info-section-body">
+        <div class="info-text">
+          <p>By early 1945, Germany faced Allied forces from the west and Soviet forces from the east. Adolf Hitler died by suicide on April 30, 1945, and Germany formally surrendered on May 8, 1945 — V-E Day.</p>
+          <p>In the Pacific, Japan continued fighting despite devastating firebombing campaigns. The United States dropped atomic bombs on Hiroshima (August 6) and Nagasaki (August 9), 1945. Japan surrendered on August 15, formally signing on September 2, 1945 — V-J Day.</p>
+          <p><strong>Aftermath:</strong></p>
+          <ul class="info-list">
+            <li>Formation of the United Nations (1945)</li>
+            <li>The Nuremberg Trials — war crimes prosecution</li>
+            <li>Beginning of the Cold War between USA and USSR</li>
+            <li>Marshall Plan — U.S. rebuilding of Western Europe</li>
+            <li>Founding of the State of Israel (1948)</li>
+            <li>Decolonization movements across Asia and Africa</li>
+          </ul>
+        </div>
+        <div class="info-img-box">
+          <img src="end.jpg" alt="End of War — Allied Celebration" />
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+<!-- ================================================================ TIMELINE ================================================================ -->
+<div id="page-timeline" class="page">
+  <div class="page-hero"><div class="page-hero-content"><span class="section-label">Chronology</span><h1 class="page-hero-title">War Timeline</h1><p class="page-hero-sub">Year by year — the defining moments of the Second World War</p></div></div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>Timeline</span></div></div>
+  <div class="page-wrapper">
+    <div class="section-header reveal"><span class="section-label">1939 — 1945</span><h2 class="section-title">Six Years that <em>Changed History</em></h2><div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div></div>
+    <div class="timeline reveal" style="max-width:700px;">
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">September 1, 1939</p><p class="timeline-event">Germany Invades Poland</p><p class="timeline-detail">Britain and France declare war on Germany two days later. World War II begins.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">April – June 1940</p><p class="timeline-event">Blitzkrieg Across Western Europe</p><p class="timeline-detail">Germany overruns Denmark, Norway, France, Belgium, Netherlands, and Luxembourg in rapid succession.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">July – October 1940</p><p class="timeline-event">Battle of Britain</p><p class="timeline-detail">The Royal Air Force defeats the German Luftwaffe in the skies over Britain, preventing invasion.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">June 22, 1941</p><p class="timeline-event">Operation Barbarossa — Germany Invades USSR</p><p class="timeline-detail">The largest military invasion in history opens the brutal Eastern Front, ultimately a fatal overreach for Germany.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">December 7, 1941</p><p class="timeline-event">Attack on Pearl Harbor</p><p class="timeline-detail">Japan's surprise attack kills over 2,400 Americans; the U.S. enters the war the following day.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">June 4–7, 1942</p><p class="timeline-event">Battle of Midway</p><p class="timeline-detail">U.S. Navy destroys four Japanese carriers; the turning point of the Pacific War.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">August 1942 – February 1943</p><p class="timeline-event">Battle of Stalingrad</p><p class="timeline-detail">Turning point of the Eastern Front. Germany suffers catastrophic losses; the tide turns against the Axis.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">June 6, 1944</p><p class="timeline-event">D-Day — Normandy Invasion</p><p class="timeline-detail">The largest amphibious assault in history. Allied forces establish a Western Front in France.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">December 1944 – January 1945</p><p class="timeline-event">Battle of the Bulge</p><p class="timeline-detail">Germany's final major offensive fails. Allied forces push deep into Germany from the west.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">April 30, 1945</p><p class="timeline-event">Death of Hitler</p><p class="timeline-detail">Hitler dies by suicide in his Berlin bunker as Soviet forces close in on the city.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">May 8, 1945</p><p class="timeline-event">V-E Day — Germany Surrenders</p><p class="timeline-detail">Germany unconditionally surrenders. World War II in Europe ends after six years of devastation.</p></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><p class="timeline-date">August 6 & 9, 1945</p><p class="timeline-event">Atomic Bombs Drop on Japan</p><p class="timeline-detail">Hiroshima and Nagasaki are devastated. Over 200,000 people die. Japan announces surrender.</p></div>
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--gold);box-shadow:0 0 0 2px var(--gold);"></div><p class="timeline-date" style="color:var(--gold);">September 2, 1945</p><p class="timeline-event">V-J Day — World War II Ends</p><p class="timeline-detail">Japan formally surrenders aboard USS Missouri. The Second World War is over. The world begins to rebuild.</p></div>
+    </div>
+    <div class="quote-block reveal" style="margin-top:4rem;"><p class="quote-text">In war, there are no unwounded soldiers.</p><p class="quote-author">— José Narosky</p></div>
+  </div>
+</div>
+
+
+<!-- ================================================================ FUN FACTS ================================================================ -->
+<div id="page-facts" class="page">
+  <div class="page-hero"><div class="page-hero-content"><span class="section-label">Did You Know?</span><h1 class="page-hero-title">Fun Facts</h1><p class="page-hero-sub">Surprising, lesser-known stories from the Second World War</p></div></div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>Fun Facts</span></div></div>
+  <div class="page-wrapper">
+    <div class="section-header reveal"><span class="section-label">Click to expand each entry</span><h2 class="section-title">Remarkable <em>Discoveries</em></h2><div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div></div>
+    <div class="facts-grid" id="factsGrid"></div>
+  </div>
+</div>
+
+
+<!-- ================================================================ RANDOM INFO ================================================================ -->
+<div id="page-random" class="page">
+  <div class="page-hero"><div class="page-hero-content"><span class="section-label">The Archive</span><h1 class="page-hero-title">Random Info</h1><p class="page-hero-sub">Miscellaneous knowledge from the war years</p></div></div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>Random Info</span></div></div>
+  <div class="page-wrapper">
+    <div class="section-header reveal"><span class="section-label">Curated Collection</span><h2 class="section-title">Beyond the <em>Battlefield</em></h2><div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div></div>
+    <div class="random-grid" id="randomGrid"></div>
+  </div>
+</div>
+
+
+<!-- ================================================================ QUIZ GAME ================================================================ -->
+<div id="page-game" class="page">
+  <div class="game-hero-banner">
+    <div class="game-hero-banner-content">
+      <span class="section-label">Interactive</span>
+      <h1 class="page-hero-title">🎮 WWII Quiz Challenge</h1>
+      <p class="page-hero-sub">Test your knowledge of the Second World War — 15 questions, 4 choices each</p>
+    </div>
+  </div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>Quiz Game</span></div></div>
+
+  <div class="quiz-wrapper">
+    <div class="quiz-start-screen" id="quizStart">
+      <div class="quiz-start-icon">🎖️</div>
+      <h2 class="quiz-start-title">Are You Ready, Soldier?</h2>
+      <p class="quiz-start-desc">15 questions on WWII battles, leaders, dates, and events. Each question is worth 1 point. How high can you score?</p>
+      <div class="quiz-rules">
+        <div class="quiz-rule-item"><div class="quiz-rule-icon">❓</div><p class="quiz-rule-label">Questions</p><p class="quiz-rule-val">15</p></div>
+        <div class="quiz-rule-item"><div class="quiz-rule-icon">🎯</div><p class="quiz-rule-label">Max Score</p><p class="quiz-rule-val">15 pts</p></div>
+        <div class="quiz-rule-item"><div class="quiz-rule-icon">📚</div><p class="quiz-rule-label">Topic</p><p class="quiz-rule-val">WWII</p></div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()" style="font-size:0.9rem;padding:1rem 3rem;">⚔ Begin the Mission</button>
+    </div>
+
+    <div class="quiz-question-card" id="quizCard">
+      <div class="quiz-progress-bar-wrap"><div class="quiz-progress-bar" id="quizProgressBar" style="width:0%"></div></div>
+      <div class="quiz-meta">
+        <span class="quiz-q-num" id="quizQNum">Question 1 of 15</span>
+        <span class="quiz-score-badge" id="quizScoreBadge">Score: 0</span>
+      </div>
+      <span class="quiz-category-tag" id="quizCatTag">Category</span>
+      <p class="quiz-question-text" id="quizQText">Question goes here</p>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn btn-primary quiz-next-btn" id="quizNextBtn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+
+    <div class="quiz-result-screen" id="quizResult">
+      <div class="result-medal" id="resultMedal">🏅</div>
+      <h2 class="result-title" id="resultTitle">Mission Complete!</h2>
+      <div class="result-score-display" id="resultScoreDisplay">0/15</div>
+      <p class="result-score-label">Final Score</p>
+      <div class="result-breakdown">
+        <div class="result-stat result-correct"><div class="result-stat-num" id="resultCorrect">0</div><div class="result-stat-label">Correct</div></div>
+        <div class="result-stat result-wrong"><div class="result-stat-num" id="resultWrong">0</div><div class="result-stat-label">Wrong</div></div>
+        <div class="result-stat result-pct"><div class="result-stat-num" id="resultPct">0%</div><div class="result-stat-label">Accuracy</div></div>
+      </div>
+      <div class="result-rank" id="resultRank">Rank: Recruit</div>
+      <p class="result-message" id="resultMessage">Keep studying — every battle starts with knowledge.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
+        <button class="btn btn-primary" onclick="restartQuiz()">🔄 Play Again</button>
+        <button class="btn btn-outline" onclick="showPage('info')" style="color:var(--body-text);border-color:var(--border);">📜 Study More</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================ DEVELOPERS ================================================================ -->
+<div id="page-devs" class="page">
+  <div class="page-hero"><div class="page-hero-content"><span class="section-label">The Team</span><h1 class="page-hero-title">Meet the Developers</h1><p class="page-hero-sub">The student team behind this educational project</p></div></div>
+  <div class="breadcrumb"><div class="breadcrumb-inner">Home › <span>Developers</span></div></div>
+
+  <div class="page-wrapper">
+    <div style="text-align:center;max-width:640px;margin:0 auto 4rem;" class="reveal">
+      <div class="section-header">
+        <span class="section-label">Our Team</span>
+        <h2 class="section-title">Built with <em>Purpose</em></h2>
+        <div class="section-rule"><div class="section-rule-line"></div><div class="section-rule-diamond"></div><div class="section-rule-line"></div></div>
+      </div>
+      <p style="margin-top:1.5rem;font-size:0.95rem;color:var(--sub-text);font-style:italic;line-height:1.8;">This educational website was created as an academic project to make World War II history accessible and engaging for students and curious minds around the world.</p>
+    </div>
+
+    <div class="dev-flat-grid" id="devFlatGrid"></div>
+
+    <div class="quote-block reveal" style="margin-top:4.5rem;">
+      <p class="quote-text">History is not a burden on the memory but an illumination of the soul.</p>
+      <p class="quote-author">— Lord Acton</p>
+    </div>
+  </div>
+</div>
+
+
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">✦ WWII — The Definitive Record ✦</div>
+    <p class="footer-sub">An educational resource about World War II · 1939–1945</p>
+    <div class="footer-rule"></div>
+    <p class="footer-credits">Created by Student Developers · Educational Project</p>
+  </div>
+</footer>
+
+
+<script>
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.drawer-nav a').forEach(a => a.classList.toggle('active', a.dataset.page === id));
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(observeReveal, 120);
+  return false;
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('sideDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+  const btn = document.getElementById('hamburgerBtn');
+  const isOpen = drawer.classList.contains('open');
+  if (isOpen) { closeDrawer(); } else {
+    drawer.classList.add('open');
+    overlay.classList.add('visible');
+    btn.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeDrawer() {
+  document.getElementById('sideDrawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('visible');
+  document.getElementById('hamburgerBtn').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+
+function observeReveal() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+}
+
+
+const quizQuestions = [
+  { cat: 'Start of War', q: 'When did Germany invade Poland, officially starting World War II?', opts: ['August 1, 1939','September 1, 1939','October 1, 1939','July 15, 1939'], ans: 1, fact: 'Germany invaded Poland on September 1, 1939. Britain and France declared war on Germany two days later on September 3.' },
+  { cat: 'Leaders', q: 'Who was the Prime Minister of the United Kingdom for most of World War II?', opts: ['Neville Chamberlain','Anthony Eden','Winston Churchill','Clement Attlee'], ans: 2, fact: 'Winston Churchill became Prime Minister in May 1940 and led Britain through most of the war with famous speeches like "We shall fight on the beaches."' },
+  { cat: 'Pacific Theater', q: 'What was the name of Japan\'s surprise attack on the U.S. in 1941?', opts: ['Battle of Coral Sea','Operation Downfall','Attack on Pearl Harbor','Battle of Midway'], ans: 2, fact: 'The surprise attack on Pearl Harbor, Hawaii on December 7, 1941 killed over 2,400 Americans and caused the U.S. to enter World War II.' },
+  { cat: 'Major Battles', q: 'Which battle is considered the turning point of the Eastern Front?', opts: ['Battle of Moscow','Battle of Stalingrad','Battle of Kursk','Battle of Kiev'], ans: 1, fact: 'The Battle of Stalingrad (Aug 1942 – Feb 1943) was the largest battle in history. Germany\'s defeat there ended their advance into the Soviet Union.' },
+  { cat: 'D-Day', q: 'On what date did the D-Day Normandy landings take place?', opts: ['May 6, 1944','June 6, 1944','July 4, 1944','August 15, 1944'], ans: 1, fact: 'Operation Overlord — the D-Day landings — took place on June 6, 1944. Over 156,000 Allied troops landed on five beaches in Normandy, France.' },
+  { cat: 'Technology', q: 'What German device did Alan Turing help crack at Bletchley Park?', opts: ['The V-2 Rocket','The Enigma Machine','The Tiger Tank','The Bismarck Cipher'], ans: 1, fact: 'Turing\'s work breaking the Enigma cipher machine is credited with shortening the war by up to 2 years and laying the foundation for modern computing.' },
+  { cat: 'Leaders', q: 'Who was the leader of Nazi Germany during World War II?', opts: ['Heinrich Himmler','Joseph Goebbels','Hermann Göring','Adolf Hitler'], ans: 3, fact: 'Adolf Hitler served as Führer of Germany from 1934. He initiated World War II with the invasion of Poland and orchestrated the Holocaust.' },
+  { cat: 'Pacific Theater', q: 'Which naval battle turned the tide against Japan in the Pacific?', opts: ['Battle of Coral Sea','Battle of the Philippine Sea','Battle of Midway','Battle of Leyte Gulf'], ans: 2, fact: 'The Battle of Midway (June 4-7, 1942) saw the U.S. Navy destroy four Japanese aircraft carriers, crippling Japan\'s offensive naval power.' },
+  { cat: 'End of War', q: 'What were the two Japanese cities targeted by atomic bombs in 1945?', opts: ['Tokyo and Osaka','Nagasaki and Kyoto','Hiroshima and Nagasaki','Hiroshima and Tokyo'], ans: 2, fact: 'The U.S. dropped atomic bombs on Hiroshima on August 6 and Nagasaki on August 9, 1945, killing over 200,000 people combined and leading to Japan\'s surrender.' },
+  { cat: 'Allied Forces', q: 'What were the three major Allied powers in World War II called?', opts: ['The Triple Entente','The Allied Powers','The Big Three','The Grand Alliance'], ans: 2, fact: 'The "Big Three" Allied powers were the United States, the United Kingdom, and the Soviet Union, led by Roosevelt, Churchill, and Stalin respectively.' },
+  { cat: 'North Africa', q: 'Which German general was nicknamed "The Desert Fox"?', opts: ['Heinz Guderian','Erich von Manstein','Erwin Rommel','Gerd von Rundstedt'], ans: 2, fact: 'Field Marshal Erwin Rommel earned the nickname "Desert Fox" for his brilliant tactics commanding the Afrika Korps in the North African campaign.' },
+  { cat: 'End of War', q: 'What day is celebrated as V-E Day (Victory in Europe)?', opts: ['April 30, 1945','May 1, 1945','May 8, 1945','June 6, 1945'], ans: 2, fact: 'V-E Day (Victory in Europe Day) is May 8, 1945, the date Germany officially surrendered to the Allied forces, ending the war in Europe.' },
+  { cat: 'Home Front', q: 'What project secretly developed the first atomic bomb?', opts: ['Operation Overlord','The Manhattan Project','Project X-Ray','Operation Barbarossa'], ans: 1, fact: 'The Manhattan Project was the secret U.S. research program that produced the first nuclear weapons. It employed over 130,000 people and cost $2 billion.' },
+  { cat: 'Occupied Europe', q: 'What was the name of the Nazi program to systematically exterminate Jewish people?', opts: ['The Final Solution','Operation Reinhard','The Night of Broken Glass','The Nuremberg Laws'], ans: 0, fact: 'The Holocaust, also called "The Final Solution," was the Nazi regime\'s genocide of approximately 6 million Jewish people and millions of others.' },
+  { cat: 'War\'s End', q: 'On what date did Japan formally surrender, ending World War II?', opts: ['August 15, 1945','August 30, 1945','September 2, 1945','October 1, 1945'], ans: 2, fact: 'Japan formally surrendered on September 2, 1945, aboard the USS Missouri in Tokyo Bay. This day is known as V-J Day (Victory over Japan Day).' }
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function startQuiz() {
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('quizStart').style.display = 'none';
+  document.getElementById('quizResult').classList.remove('active');
+  document.getElementById('quizCard').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentQ];
+  answered = false;
+  document.getElementById('quizQNum').textContent = `Question ${currentQ + 1} of ${quizQuestions.length}`;
+  document.getElementById('quizScoreBadge').textContent = `Score: ${score}`;
+  document.getElementById('quizCatTag').textContent = q.cat;
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizProgressBar').style.width = `${(currentQ / quizQuestions.length) * 100}%`;
+  const letters = ['A','B','C','D'];
+  document.getElementById('quizOptions').innerHTML = q.opts.map((opt, i) => `
+    <button class="quiz-option" onclick="selectAnswer(${i})">
+      <span class="quiz-option-letter">${letters[i]}</span>
+      ${opt}
+    </button>
+  `).join('');
+  document.getElementById('quizFeedback').classList.remove('visible');
+  document.getElementById('quizFeedback').style.display = 'none';
+  document.getElementById('quizNextBtn').classList.remove('visible');
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = quizQuestions[currentQ];
+  const opts = document.querySelectorAll('.quiz-option');
+  const isCorrect = idx === q.ans;
+  opts.forEach(o => o.classList.add('answered'));
+  opts[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) opts[q.ans].classList.add('reveal-correct');
+  if (isCorrect) score++;
+  const fb = document.getElementById('quizFeedback');
+  fb.style.display = 'block';
+  fb.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${q.fact}`;
+  fb.classList.add('visible');
+  document.getElementById('quizScoreBadge').textContent = `Score: ${score}`;
+  document.getElementById('quizNextBtn').classList.add('visible');
+  document.getElementById('quizNextBtn').textContent = currentQ < quizQuestions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= quizQuestions.length) {
+    showResults();
+  } else {
+    document.getElementById('quizCard').classList.remove('active');
+    setTimeout(() => {
+      renderQuestion();
+      document.getElementById('quizCard').classList.add('active');
+    }, 200);
+  }
+}
+
+function showResults() {
+  document.getElementById('quizCard').classList.remove('active');
+  const pct = Math.round((score / quizQuestions.length) * 100);
+  const wrong = quizQuestions.length - score;
+  document.getElementById('quizProgressBar').style.width = '100%';
+  document.getElementById('resultScoreDisplay').textContent = `${score}/${quizQuestions.length}`;
+  document.getElementById('resultCorrect').textContent = score;
+  document.getElementById('resultWrong').textContent = wrong;
+  document.getElementById('resultPct').textContent = pct + '%';
+  let medal, title, rank, msg;
+  if (pct === 100) { medal='🏆'; title='Perfect Score!'; rank='RANK: SUPREME COMMANDER'; msg='Exceptional. You know WWII like a true historian. Remarkable!'; }
+  else if (pct >= 80) { medal='🥇'; title='Excellent Work!'; rank='RANK: GENERAL'; msg='Outstanding performance. Your knowledge of WWII history is impressive.'; }
+  else if (pct >= 60) { medal='🥈'; title='Good Job!'; rank='RANK: MAJOR'; msg='Solid effort. Keep studying the battles and events to push that score higher.'; }
+  else if (pct >= 40) { medal='🥉'; title='Keep Studying!'; rank='RANK: CORPORAL'; msg='A fair attempt. Visit the WWII Info and Fun Facts pages to sharpen your knowledge.'; }
+  else { medal='📖'; title='More Study Needed'; rank='RANK: RECRUIT'; msg='Every soldier starts somewhere. Read through the historical records and try again!'; }
+  document.getElementById('resultMedal').textContent = medal;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultRank').textContent = rank;
+  document.getElementById('resultMessage').textContent = msg;
+  document.getElementById('quizResult').classList.add('active');
+}
+
+function restartQuiz() {
+  document.getElementById('quizResult').classList.remove('active');
+  startQuiz();
+}
+
+
+const facts = [
+  { num:'01', category:'Military Strategy', title:'Carrier Pigeons Were Decorated War Heroes', icon:'🕊️', desc:'Over 250,000 pigeons served in WWII. One pigeon, Cher Ami, saved nearly 200 American soldiers by delivering a message through enemy fire despite being shot. Many were awarded the Dickin Medal — the animal equivalent of the Victoria Cross.' },
+  { num:'02', category:'Technology & Innovation', title:'The Enigma Code Changed Modern Computing', icon:'💻', desc:'Alan Turing\'s work cracking Nazi Germany\'s Enigma cipher machine at Bletchley Park is widely credited with shortening the war by up to two years. His methods laid the groundwork for the modern computer.' },
+  { num:'03', category:'Home Front', title:'Coca-Cola Built Bottling Plants Overseas for Troops', icon:'🥤', desc:'Coke CEO Robert Woodruff declared that every soldier would have access to a bottle of Coca-Cola for 5 cents. The U.S. military built 64 overseas bottling plants, and over 5 billion bottles were consumed by troops.' },
+  { num:'04', category:'Unusual Tactics', title:'The U.S. Considered Using Bat Bombs', icon:'🦇', desc:'Project X-Ray was a WWII U.S. plan to attach incendiary bombs to Mexican free-tailed bats and release them over Japanese cities. The project was cancelled in 1944 when the atomic bomb program took priority.' },
+  { num:'05', category:'Human Interest', title:'A Japanese Soldier Kept Fighting Until 1974', icon:'🗺️', desc:'Hiroo Onoda, a Japanese intelligence officer in the Philippines, refused to believe the war had ended. He continued guerrilla warfare until 1974 — nearly 30 years after V-J Day — when his former commanding officer personally ordered him to stand down.' },
+  { num:'06', category:'Science & Medicine', title:'WWII Accelerated the Development of Penicillin', icon:'💊', desc:'Discovered in 1928, penicillin was not mass-produced until the war created urgent demand. By D-Day in 1944, production had scaled enough to treat all Allied wounded. It saved an estimated 12–15% of soldiers who would otherwise have died.' },
+  { num:'07', category:'Naval Warfare', title:'The Bismarck Was Sunk by Its Own Crew', icon:'⚓', desc:'Germany\'s mighty battleship Bismarck was scuttled by its own crew on May 27, 1941, after suffering crippling damage from British forces. The crew opened sea valves to prevent capture, and it sank within minutes.' },
+  { num:'08', category:'Code & Cryptography', title:'Navajo Code Talkers Were Never Cracked', icon:'📻', desc:'The U.S. Marine Corps recruited 400–420 Navajo men to create a code based on their language. Unlike Enigma, the Navajo code was never broken by Japan — its complexity and the rarity of Navajo speakers made it impenetrable.' },
+  { num:'09', category:'Art & Culture', title:'The Mona Lisa Was Hidden in a Château', icon:'🖼️', desc:'Fearing Nazi looting, the Louvre secretly evacuated over 3,500 paintings, including the Mona Lisa. It was transported in a special ambulance and hidden at multiple châteaux across France, returning to Paris only after liberation in 1945.' },
+];
+
+function buildFacts() {
+  document.getElementById('factsGrid').innerHTML = facts.map((f, i) => `
+    <div class="fact-card reveal" id="fact-${i}">
+      <div class="fact-header" onclick="toggleFact(${i})">
+        <div class="fact-num">${f.num}</div>
+        <div class="fact-header-text"><div class="fact-title">${f.title}</div><div class="fact-category">${f.category}</div></div>
+        <div class="fact-toggle">▾</div>
+      </div>
+      <div class="fact-body">
+        <div class="fact-img-placeholder">${f.icon}</div>
+        <p class="fact-desc">${f.desc}</p>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleFact(i) { document.getElementById('fact-' + i).classList.toggle('open'); }
+
+
+const randomCards = [
+  { tag:'Economics', icon:'💰', title:'War Production Ended the Great Depression', text:'U.S. unemployment dropped from 14.6% in 1940 to just 1.2% by 1944. The war mobilized industrial output on an unprecedented scale.' },
+  { tag:'Culture', icon:'🎬', title:'Hollywood Went to War', text:'Hollywood studios became propaganda tools. Stars like Jimmy Stewart and Clark Gable served in combat roles, while Frank Capra produced the "Why We Fight" series.' },
+  { tag:'Science', icon:'⚛️', title:'The Manhattan Project Cost $2 Billion', text:'The secret U.S. atomic bomb program employed over 130,000 people and cost $2 billion ($23 billion today). Most workers had no idea what they were building.' },
+  { tag:'Geography', icon:'🗺️', title:'The War Reshaped the World\'s Borders', text:'WWII resulted in dozens of new nations. Germany was divided into East and West, Korea was split, and Soviet influence expanded dramatically across Eastern Europe.' },
+  { tag:'Animals', icon:'🐻', title:'A Bear Served in the Polish Army', text:'Wojtek was a Syrian brown bear adopted by Polish soldiers. He helped carry artillery shells at Monte Cassino, learned to salute, and was officially enlisted as a corporal.' },
+  { tag:'Medicine', icon:'🩺', title:'Blood Banks Were Invented for WWII', text:'Charles Drew pioneered blood bank and plasma preservation techniques scaled during WWII. This innovation saved hundreds of thousands of lives.' },
+  { tag:'Women', icon:'🔧', title:'"Rosie the Riveter" Transformed Society', text:'Over 6 million American women entered the workforce for the first time during WWII. This shift permanently changed women\'s role in society and the economy.' },
+  { tag:'Espionage', icon:'🕵️', title:'Operation Mincemeat Fooled the Nazis', text:'British Intelligence planted fake invasion plans on a corpse that washed ashore in Spain. Germany moved troops away from Sicily — exactly where the Allies landed.' },
+];
+function buildRandom() {
+  document.getElementById('randomGrid').innerHTML = randomCards.map(c => `
+    <div class="random-card reveal">
+      <div class="random-card-img">${c.icon}</div>
+      <div class="random-card-body"><div class="random-tag">${c.tag}</div><h3 class="random-card-title">${c.title}</h3><p class="random-card-text">${c.text}</p></div>
+    </div>
+  `).join('');
+}
+
+
+const devs = [
+  { name:'Emmanuel L. Nasol', role:'Frontend Developer', photo:'dev1.jpg', desc:'Responsible for UI architecture, website layout, and ensuring a seamless user experience across all devices.', email:'leodynalei@gmail.com', phone:'' , bday:'' },
+  { name:'Karl O. Higpit', role:'Backend Developer', photo:'dev2.jpg', desc:'Worked on JavaScript system logic, data management, and all interactive functionality across the site.', email:'karlhingpit709@gmail.com', phone:'', bday:'' },
+  { name:'Christian R. Alaso', role:'Lead Researcher', photo:'dev3.jpg', desc:'Led historical research and content curation, ensuring accuracy and depth across all WWII information sections.', email:'raynemiga@gmail.com', phone:'', bday:'' },
+  { name:'Gonzalo Pamintuan', role:'Content Researcher', photo:'dev4.jpg', desc:'Researched and contributed historical content including key battles, timeline events, and factual entries.', email:'gengkotagalog@gmail.com', phone:'', bday:'' },
+  { name:'John Ejay L. Mañebo', role:'Developer', photo:'ejay.jpg', desc:'Contributed to the development and production of this WWII educational website project as part of the student team.', email:'johnejaylmanebo@gmail.com', phone:'', bday:'' },
+];
+
+function buildDevCards() {
+  document.getElementById('devFlatGrid').innerHTML = devs.map((d, i) => `
+    <div class="dev-flat-card reveal ${i % 2 === 1 ? 'reveal-delay-1' : ''}">
+      <img class="dev-flat-photo" src="${d.photo}" alt="${d.name}"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="dev-flat-photo-fallback" style="display:none;">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75"><circle cx="12" cy="8" r="5"/><path d="M2 21c0-6 4.5-10 10-10s10 4 10 10"/></svg>
+        <span>${d.name.split(' ')[0]}</span>
+      </div>
+      <div class="dev-flat-info">
+        <span class="dev-flat-role">${d.role}</span>
+        <h3 class="dev-flat-name">${d.name}</h3>
+        <div class="dev-flat-rule"></div>
+        <p class="dev-flat-desc">${d.desc}</p>
+        <a href="mailto:${d.email}" class="dev-flat-email">✉ ${d.email}</a>
+        ${d.phone ? `<p style="font-family:'Special Elite',cursive;font-size:0.64rem;letter-spacing:1px;color:var(--teal);margin-top:0.5rem;">📞 ${d.phone}</p>` : ''}
+        ${d.bday ? `<p style="font-family:'Special Elite',cursive;font-size:0.64rem;letter-spacing:1px;color:var(--sub-text);margin-top:0.3rem;">🎂 ${d.bday}</p>` : ''}
+        <div class="dev-flat-links" style="margin-top:1rem;">
+          <button class="dev-flat-btn">⌨ GitHub</button>
+          <button class="dev-flat-btn">🔗 Portfolio</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+const splashes = ['Over 70 million casualties','The largest war in history','Started in 1939','Ended in 1945','D-Day changed the war','Codebreakers shortened the war','60+ countries involved','The war lasted 6 years'];
+const splashEl = document.getElementById('splash');
+function changeSplash() { if (!splashEl) return; splashEl.innerHTML = '⚡ ' + splashes[Math.floor(Math.random() * splashes.length)]; }
+changeSplash();
+setInterval(changeSplash, 8000);
+
+
+buildFacts();
+buildRandom();
+buildDevCards();
+window.addEventListener('load', observeReveal);
+observeReveal();
+</script>
+
+</body>
+</html>
